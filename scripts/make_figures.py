@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成《原神》月曜/星烁反应拆解用的分析示意图。
 
-这些图是按公开公式计算的示意图，不是游戏实机截图。
+这些图按公开公式计算，用于说明机制。
 """
 from pathlib import Path
 
@@ -57,11 +57,11 @@ def em_curves() -> None:
     ax2.annotate("600%", (1200, 600), textcoords="offset points",
                  xytext=(-42, -4), fontsize=8.5, color=AGG)
 
-    fig.suptitle("图 1｜四类反应的“元素精通→伤害加成”曲线（按公开公式计算）",
+    fig.suptitle("四类反应的“元素精通→伤害加成”曲线（按公开公式计算）",
                  fontsize=12.5, color=INK, y=1.02)
     fig.text(0.01, -0.04,
              "公式：增幅 2.78EM/(EM+1400)；激化 5EM/(EM+1200)；月/星 6EM/(EM+2000)；剧变 16EM/(EM+2000)。"
-             "纵轴是“反应强度”中的精通项，不是最终伤害倍率，不能跨类直接比较绝对值。",
+             "纵轴是“反应强度”中的精通项；跨类比较看斜率。",
              fontsize=7.8, color="#5b6770")
     fig.tight_layout()
     fig.savefig(OUT / "fig1_em_curves.png", bbox_inches="tight")
@@ -87,14 +87,14 @@ def moon_contribution() -> None:
     ax.set_xlabel("一次“反应月”伤害中，各角色贡献的权重占比（四人队）")
     ax.spines[["top", "right", "left"]].set_visible(False)
     ax.grid(True, axis="x", color=GRID, linewidth=0.7)
-    ax.set_title("图 2｜反应月伤害的贡献权重：前两位占 90%", fontsize=12.5, color=INK, pad=14)
+    ax.set_title("反应月伤害的贡献权重：前两位占 90%", fontsize=12.5, color=INK, pad=14)
     handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in colors]
     ax.legend(handles, [f"{l}（×{w:.3g}）" for l, w in zip(labels, weights)],
               frameon=False, fontsize=8.5, ncol=4, loc="upper center",
               bbox_to_anchor=(0.5, -0.42))
     fig.text(0.01, -0.16,
              "权重规则：最高 1、第二 1/2、第三与第四各 1/12。"
-             "若只有两名角色参与，占比为 67% / 33%。来源：巴哈姆特社区实测整理（B 级）。",
+             "若只有两名角色参与，占比为 67% / 33%。来源：巴哈姆特社区实测整理。",
              fontsize=7.8, color="#5b6770")
     fig.tight_layout()
     fig.savefig(OUT / "fig2_moon_contribution.png", bbox_inches="tight")
@@ -106,40 +106,40 @@ def star_stack() -> None:
     coef = np.where(stacks == 0, 1.0, 1.4 + 0.05 * stacks)
     dmg = np.where(stacks == 0, 20.0, 28.0 + stacks)
 
-    fig, ax1 = plt.subplots(figsize=(9.4, 4.0), dpi=200)
-    ax1.axvspan(4, 8, color="#e8f1f7", alpha=0.9, zorder=0)
-    ax1.plot(stacks, coef, color=STAR, lw=2.4, marker="o", ms=3.5, label="星超导反应系数")
-    ax1.set_xlabel("极星辉域内 4 秒窗口的记录层数")
-    ax1.set_ylabel("反应系数", color=STAR)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.6, 4.2), dpi=200)
+
+    for ax in (ax1, ax2):
+        ax.grid(True, color=GRID, linewidth=0.7, alpha=0.9)
+        ax.set_xlabel("极星辉域内 4 秒窗口的记录层数")
+        ax.set_xlim(-0.4, 12.4)
+        ax.spines[["top", "right"]].set_visible(False)
+        ax.axvspan(4, 8, color="#e8f1f7", alpha=0.9, zorder=0)
+        ax.axvline(12, color="#8a939b", lw=0.9, ls=":")
+
+    ax1.plot(stacks, coef, color=STAR, lw=2.4, marker="o", ms=3.5)
     ax1.set_ylim(0.9, 2.1)
-    ax1.tick_params(axis="y", labelcolor=STAR)
-    ax1.grid(True, color=GRID, linewidth=0.7)
+    ax1.set_ylabel("星超导系数")
+    ax1.set_title("用于星超导伤害：系数 1.0 → 2.0", fontsize=11, color=INK)
+    ax1.annotate("12 层封顶 2.0", (12, 2.0), textcoords="offset points",
+                 xytext=(-90, -26), fontsize=8.5, color="#455a64")
+    ax1.annotate("当前队伍常见 4—8 层", (6, 1.70), textcoords="offset points",
+                 xytext=(-66, 18), fontsize=8.5, color="#455a64")
 
-    ax2 = ax1.twinx()
-    ax2.plot(stacks, dmg, color="#d08a2e", lw=1.8, ls="--", marker="s", ms=3,
-             label="普通冰/雷增伤（%）")
-    ax2.set_ylabel("普通冰/雷元素伤害加成（%）", color="#a5671c")
+    ax2.plot(stacks, dmg, color="#d08a2e", lw=2.2, marker="s", ms=3)
     ax2.set_ylim(15, 45)
-    ax2.tick_params(axis="y", labelcolor="#a5671c")
-    ax2.spines[["top"]].set_visible(False)
+    ax2.set_ylabel("普通冰/雷伤害加成（%）")
+    ax2.set_title("用于普通冰/雷伤害：20% → 40%", fontsize=11, color=INK)
+    ax2.annotate("12 层封顶 40%", (12, 40), textcoords="offset points",
+                 xytext=(-84, 10), fontsize=8.5, color="#a5671c")
+    ax2.annotate("星超导伤害不吃这条增伤", (6, 34), textcoords="offset points",
+                 xytext=(-62, 16), fontsize=8.5, color="#a5671c")
 
-    ax1.axvline(12, color="#8a939b", lw=0.9, ls=":")
-    ax1.annotate("上限 12 层\n系数 ×2.0 / 普通增伤 40%", (12, 2.0), textcoords="offset points",
-                 xytext=(-106, -26), fontsize=8, color="#455a64")
-    ax1.annotate("当前队伍常见区间\n4—8 层", (6, 1.72), textcoords="offset points",
-                 xytext=(-70, 18), fontsize=8, color="#455a64")
-
-    lines1, labels1 = ax1.get_legend_handles_labels()
-    lines2, labels2 = ax2.get_legend_handles_labels()
-    ax1.legend(lines1 + lines2, labels1 + labels2, frameon=False,
-               fontsize=8.5, loc="lower right")
-    ax1.set_title("图 3｜星超导的层数—系数曲线：上限是给未来角色留的", fontsize=12.5,
-                  color=INK, pad=12)
+    fig.suptitle("星超导：层数带来的两个独立效果", fontsize=12.5, color=INK, y=1.02)
     fig.text(0.01, -0.05,
              "系数：0 层为 1.0；≥1 层为 1.4+0.05×层数；12 层封顶 2.0。"
              "普通冰/雷增伤：0 层 20%；≥1 层为 28%+层数%；12 层封顶 40%。"
-             "星超导伤害只吃系数与精通区，不吃这条普通增伤。"
-             "4—8 层为 2026 年 7 月社区实战观察（B 级），非官方统计。",
+             "两者作用对象不同：星超导伤害只吃系数与精通区，普通冰/雷伤害才吃这条增伤。"
+             "4—8 层为 2026 年 7 月社区观察。",
              fontsize=7.8, color="#5b6770")
     fig.tight_layout()
     fig.savefig(OUT / "fig3_star_stack.png", bbox_inches="tight")
