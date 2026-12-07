@@ -1,7 +1,9 @@
 # 《原神》月曜与星烁反应战斗系统拆解（v1）
 
-> 最新整理：2026-12-04  
-> 主稿：`report.md`  
+> 在线阅读：**https://chenergou847.github.io/genshin-lunar-stellar-reaction-teardown/**
+>
+> 最新整理：2026-12-07  
+> 主稿：`index.html`（单文件网页版，图表已内嵌）  
 > 图表：`images/fig1_em_curves.png`、`images/fig2_moon_contribution.png`、`images/fig3_star_stack.png`  
 > 数据：`data/reaction-rules.csv`  
 > 来源：`sources/sources.csv`
@@ -14,12 +16,16 @@
 
 | 顺序 | 文件 | 用途 |
 |---|---|---|
-| 1 | `report.md` | 主稿：定位、规则、公式、对象状态机、设计取舍、观察指标 |
+| 1 | `index.html` | 主稿（单文件网页版）：定位、规则、公式、对象状态机、设计取舍、观察指标 |
 | 2 | `images/fig1_em_curves.png` | 四类反应的精通—增伤曲线，说明“精通为什么变成通用词条” |
 | 3 | `images/fig2_moon_contribution.png` | 反应月四人贡献权重，说明“前两位占 90%” |
 | 4 | `images/fig3_star_stack.png` | 星超导层数的两个独立效果：星伤系数与普通冰/雷增伤 |
 | 5 | `data/reaction-rules.csv` | 21 种反应的触发、倍率、暴击、防御、门槛对照 |
 | 6 | `sources/sources.csv` | 14 条来源与说明，含数据口径差异 |
+
+## 网页版
+
+单文件 HTML：版式、样式与三张图表全部内联，断网双击即可阅读；桌面与手机自适应，浏览器打印时切换为浅色版式。
 
 ## 结构
 
